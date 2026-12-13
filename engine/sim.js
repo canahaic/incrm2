@@ -130,7 +130,7 @@
     for (const r of list || []) {
       if (r.discipline && !learned(r.discipline)) out.push(D(r.discipline) ? D(r.discipline).name : r.discipline);
       if (r.upgrade && lvl(r.upgrade) < (r.level || 1)) { const u = U(r.upgrade); out.push((u ? u.name : r.upgrade) + (r.level > 1 ? " " + C.text.level + " " + r.level : "")); }
-      if (r.essenceSeen && !S.essenceSeen) out.push("a " + C.words.essence.name + " drop");
+      if (r.essenceSeen && !S.essenceSeen) out.push(A.tpl((C.text.ui && C.text.ui.essenceDrop) || "a {essence} drop", { essence: C.words.essence.name }));
       if (r.location && S.loc + 1 < r.location) out.push(C.locations[r.location - 1] ? C.locations[r.location - 1].name : "location " + r.location);
       if (r.talent && !TAL(r.talent)) out.push((C.talents[r.talent] || {}).name || r.talent);
     }

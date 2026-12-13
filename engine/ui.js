@@ -7,6 +7,8 @@
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (s) => A.esc(s);
   const T = () => C.text;
+  /* Every remaining UI word, overridable in config.text.ui */
+  const X = (k, d) => (C.text.ui && C.text.ui[k] !== undefined ? C.text.ui[k] : d);
 
   /* ----------------------------------------------------------- formatting */
   function costHTML(c, id) {
@@ -14,7 +16,7 @@
     if (c.currency > 0) p.push(`<span data-k="currency">${A.imgTag(W.currency.icon, "ci")}${A.fmt(c.currency)}</span>`);
     if (c.points > 0) p.push(`<span data-k="points">${A.imgTag(W.points.icon, "ci")}${A.fmt(c.points)}</span>`);
     if (c.essence > 0) p.push(`<span data-k="essence">${A.imgTag(W.essence.icon, "ci")}${A.fmt(c.essence)}</span>`);
-    return p.length ? p.join("") : "<span>Free</span>";
+    return p.length ? p.join("") : `<span>${esc(X("free", "Free"))}</span>`;
   }
   function markCost(el, c) {
     if (!el) return;
@@ -74,7 +76,7 @@
     const du = A.D(dk).unit || {};
     let d = desc(u.description, u, { next, time: u.time ?? du.meditateTime });
     let right;
-    if (u.oath && A.has(path)) right = `<span class="tag on">Sworn</span>`;
+    if (u.oath && A.has(path)) right = `<span class="tag on">${esc(X("sworn", "Sworn"))}</span>`;
     else if (maxed && u.toggle) right = `<button class="tog ${S.toggles[path] ? "on" : ""}" data-act="toggle:${path}">${S.toggles[path] ? T().toggleOn : T().toggleOff}</button>`;
     else if (maxed) right = `<span class="tag">✓</span>`;
     else {
@@ -82,7 +84,7 @@
       right = `<button class="buy" id="${id}" data-act="upg:${path}">${costHTML(A.upgCost(path))}</button>`;
       dyn.push(() => { const b = document.getElementById(id); if (!b) return; const c = A.upgCost(path); b.innerHTML = costHTML(c); markCost(b, c); b.disabled = !A.canPay(c) || (path === "finale.cast" && !A.canBuyCast()); });
     }
-    if (path === "finale.cast" && !maxed) d += ` <em class="warn">${A.canBuyCast() ? "" : "The drift must be full."}</em>`;
+    if (path === "finale.cast" && !maxed) d += ` <em class="warn">${A.canBuyCast() ? "" : esc(X("needFullPile", "The " + C.words.pile.toLowerCase() + " must be full."))}</em>`;
     return `<div class="row">${u.icon ? A.imgTag(u.icon, "ui") : A.slotTag(null, dk + "-" + uk)}<div class="rt"><b>${esc(u.name)} ${cap ? `<small>${esc(T().level)} ${cap}</small>` : ""}</b><p>${esc(d)}</p></div>${right}</div>`;
   }
   function unitRow(dk, kind) {
@@ -101,28 +103,28 @@
     let h = "";
     if (k === "reserve") {
       h += upgradeRow(k, "capacity", d.upgrades.capacity);
-      if (A.talentActive("strengthInNumbers")) h += `<div class="row"><div class="rt"><b>Auto-${esc(d.upgrades.capacity.name)}</b></div><button class="tog ${S.toggles.autoCapacity ? "on" : ""}" data-act="toggle:autoCapacity">${S.toggles.autoCapacity ? T().toggleOn : T().toggleOff}</button></div>`;
+      if (A.talentActive("strengthInNumbers")) h += `<div class="row"><div class="rt"><b>${esc(X("autoPrefix", "Auto-"))}${esc(d.upgrades.capacity.name)}</b></div><button class="tog ${S.toggles.autoCapacity ? "on" : ""}" data-act="toggle:autoCapacity">${S.toggles.autoCapacity ? T().toggleOn : T().toggleOff}</button></div>`;
       if (d.upgrades.extraCapacity && A.reqMet(d.upgrades.extraCapacity.requires)) h += upgradeRow(k, "extraCapacity", d.upgrades.extraCapacity);
       return h;
     }
     if (d.unit) h += unitRow(k);
     if (d.units) for (const kind in d.units) if (d.units[kind].enabled !== false) h += unitRow(k, kind);
     if (k === "ranged") {
-      h += `<div class="sub">Charms</div>`;
+      h += `<div class="sub">${esc(X("ammoHeading", "Ammo"))}</div>`;
       for (const t in d.ammo) {
         const a = d.ammo[t]; if (a.enabled === false) continue;
         let right;
-        if (S.ammo.owned[t]) right = `<button class="tog ${S.ammo.active === t ? "on" : ""}" data-act="ammo:${t}">${S.ammo.active === t ? "Loaded" : "Load"}</button>`;
+        if (S.ammo.owned[t]) right = `<button class="tog ${S.ammo.active === t ? "on" : ""}" data-act="ammo:${t}">${S.ammo.active === t ? esc(X("loaded", "Loaded")) : esc(X("load", "Load"))}</button>`;
         else { const id = "a-" + t; const c = A.costAt(a.cost, 0); right = `<button class="buy" id="${id}" data-act="ammoBuy:${t}">${costHTML(c)}</button>`; dyn.push(() => { const b = document.getElementById(id); if (b) { markCost(b, c); b.disabled = !A.canPay(c); } }); }
         h += `<div class="row">${A.slotTag(a.icon, "ammo-" + t)}<div class="rt"><b>${esc(a.name)}</b><p>${esc(desc(a.description, a))}</p></div>${right}</div>`;
       }
     }
     if (k === "elixir") {
-      h += `<div class="sub">Brews</div>`;
+      h += `<div class="sub">${esc(X("brewsHeading", "Brews"))}</div>`;
       for (const b in d.brews) h += `<div class="row"><div class="rt"><b>${esc(d.brews[b].name)}</b><p>${esc(d.brews[b].description)}</p></div><button class="tog ${S.toggles[b] ? "on" : ""}" data-act="toggle:${b}">${S.toggles[b] ? T().toggleOn : T().toggleOff}</button></div>`;
     }
     if (k === "barrage") {
-      h += `<div class="row"><div class="rt"><b>Silo</b><p id="silo-t"></p></div><button class="tog ${S.toggles.barrage ? "on" : ""}" data-act="toggle:barrage">${S.toggles.barrage ? T().toggleOn : T().toggleOff}</button></div>`;
+      h += `<div class="row"><div class="rt"><b>${esc(X("silo", "Silo"))}</b><p id="silo-t"></p></div><button class="tog ${S.toggles.barrage ? "on" : ""}" data-act="toggle:barrage">${S.toggles.barrage ? T().toggleOn : T().toggleOff}</button></div>`;
       dyn.push(() => { const e = document.getElementById("silo-t"); if (e) e.textContent = `${A.fmt(A.S.silo)} / ${A.fmt(d.behavior.launchCost)} ${C.words.fragment.name}`; });
     }
     if (d.upgrades) {
@@ -172,16 +174,16 @@
       const n = A.statValue(k);
       return `<div class="stat"><span>${A.imgTag(d.icon, "ci")}${esc(d.stat)}</span><i><em style="width:${Math.min(100, n)}%"></em></i><b>${A.learned(k) ? n : "—"}</b></div>`;
     }).join("");
-    const parts = [["Base", 1], [W.level, M.level], [W.momentum, M.momentum], ["Strength in Numbers", M.sin], ["Watchers", M.notes], ["Crown", M.king], ["Growth", M.growth]].filter((p) => p[1] > 0);
-    const syn = TAL("inspiration") ? Object.keys(C.synergies).map((id) => { const s = C.synergies[id]; return `<div class="row ${A.synergyActive(id) ? "" : "dim"}"><div class="rt"><b>${esc(s.name)}</b><p>${esc(s.description)}</p></div><span class="tag ${A.synergyActive(id) ? "on" : ""}">${A.synergyActive(id) ? "Active" : "—"}</span></div>`; }).join("") : "";
+    const parts = [[X("base", "Base"), 1], [W.level, M.level], [W.momentum, M.momentum], [C.talents.strengthInNumbers ? C.talents.strengthInNumbers.name : "", M.sin], [C.statuses.watchers.name, M.notes], [X("crown", "Crown"), M.king], [C.talents.multiplierGrowth ? C.talents.multiplierGrowth.name : "", M.growth]].filter((p) => p[1] > 0);
+    const syn = TAL("inspiration") ? Object.keys(C.synergies).map((id) => { const s = C.synergies[id]; return `<div class="row ${A.synergyActive(id) ? "" : "dim"}"><div class="rt"><b>${esc(s.name)}</b><p>${esc(s.description)}</p></div><span class="tag ${A.synergyActive(id) ? "on" : ""}">${A.synergyActive(id) ? esc(X("active", "Active")) : "—"}</span></div>`; }).join("") : "";
     return `<div class="char">${A.imgTag(C.game.characterImage, "portrait")}<div><h2>${esc(C.game.characterName)}</h2>
       <p class="big">${esc(W.level)} <b id="c-lvl">${S.pointsSpent}</b></p>
-      <p>${esc(W.knowledge)} ${A.pointsTotal()} · ${esc(W.points.name)} free ${A.pointsFree()}</p>
+      <p>${esc(W.knowledge)} ${A.pointsTotal()} · ${esc(W.points.name)} ${esc(X("free", "free").toLowerCase())} ${A.pointsFree()}</p>
       <p>${esc(C.locations[S.loc].name)} — <em>${esc(C.locations[S.loc].description)}</em></p></div></div>
-      <div class="sub">Stats</div>${rows}
+      <div class="sub">${esc(X("stats", "Stats"))}</div>${rows}
       <div class="sub">${esc(W.multiplier)} ×${M.total.toFixed(2)}</div>
       ${parts.map((p) => `<div class="stat"><span>${esc(p[0])}</span><b>+${p[1].toFixed(2)}</b></div>`).join("")}
-      ${syn ? `<div class="sub">Synergies</div>${syn}` : ""}`;
+      ${syn ? `<div class="sub">${esc(X("synergies", "Synergies"))}</div>${syn}` : ""}`;
   }
   const TAL = (id) => A.talentActive(id);
 
@@ -190,19 +192,19 @@
     const S = A.S, W = C.words, groups = C.balance.talentGroups;
     const avail = S.tp.total + S.tp.pending;
     let h = `<p class="dd">${esc(A.tpl(T().rebirthHint, { tp: W.talentPoint.plural }))}</p>
-      <p class="big">${A.imgTag(W.talentPoint.icon, "ci")} ${S.tp.total} ${esc(W.talentPoint.plural)}${S.tp.pending ? ` <span class="good">+${S.tp.pending} on ${esc(W.rebirth)}</span>` : ""} · next life uses ${S.tp.loadout.length}/${avail}</p>`;
+      <p class="big">${A.imgTag(W.talentPoint.icon, "ci")} ${S.tp.total} ${esc(W.talentPoint.plural)}${S.tp.pending ? ` <span class="good">+${S.tp.pending} ${esc(X("onRebirth", "on"))} ${esc(W.rebirth)}</span>` : ""} · ${esc(X("nextLifeUses", "next life uses"))} ${S.tp.loadout.length}/${avail}</p>`;
     groups.forEach((need, gi) => {
       const ids = Object.keys(C.talents).filter((id) => C.talents[id].group === gi && C.talents[id].enabled !== false);
       if (!ids.length) return;
       const open = avail >= need;
-      h += `<div class="sub">${need ? `${need} ${esc(W.talentPoint.plural)}` : "Starting talents"}${open ? "" : " · locked"}</div>`;
+      h += `<div class="sub">${need ? `${need} ${esc(W.talentPoint.plural)}` : esc(X("startingTalents", "Starting talents"))}${open ? "" : " · " + esc(X("lockedLower", "locked"))}</div>`;
       for (const id of ids) {
         const t = C.talents[id];
         const now = TAL(id), inL = S.tp.loadout.includes(id);
         let right;
-        if (t.free) right = `<span class="tag ${now ? "on" : ""}">${now ? "Always on" : "Free"}</span>`;
-        else right = `<button class="tog ${inL ? "on" : ""}" data-act="talent:${id}" ${!open ? "disabled" : ""}>${inL ? "Next life ✓" : "Equip"}</button>`;
-        h += `<div class="row ${open ? "" : "dim"}">${A.slotTag(t.icon, "talent-" + id)}<div class="rt"><b>${esc(t.name)} ${now ? '<small class="good">active</small>' : ""}</b><p>${esc(t.description)}</p></div>${right}</div>`;
+        if (t.free) right = `<span class="tag ${now ? "on" : ""}">${now ? esc(X("alwaysOn", "Always on")) : esc(X("free", "Free"))}</span>`;
+        else right = `<button class="tog ${inL ? "on" : ""}" data-act="talent:${id}" ${!open ? "disabled" : ""}>${inL ? esc(X("nextLife", "Next life ✓")) : esc(X("equip", "Equip"))}</button>`;
+        h += `<div class="row ${open ? "" : "dim"}">${A.slotTag(t.icon, "talent-" + id)}<div class="rt"><b>${esc(t.name)} ${now ? `<small class="good">${esc(X("activeLower", "active"))}</small>` : ""}</b><p>${esc(t.description)}</p></div>${right}</div>`;
       }
     });
     h += `<button class="hold wide" data-hold="rebirth"><span>${esc(T().holdToRebirth)}</span></button>`;
@@ -228,36 +230,36 @@
     const S = A.S, st = S.stats, W = C.words;
     return `<div class="sub">${esc(T().damageBySource)}</div><div id="led-d">${bars(A.window("d"))}</div>
       <div class="sub">${esc(T().collectionBySource)}</div><div id="led-c">${bars(A.window("c"))}</div>
-      <div class="sub">Totals</div>
+      <div class="sub">${esc(X("totals", "Totals"))}</div>
       <div class="stat"><span>${esc(W.damage)}</span><b>${A.fmt(st.totalDamage)}</b></div>
       <div class="stat"><span>${esc(W.currency.name)}</span><b>${A.fmt(st.totalCollected)}</b></div>
-      <div class="stat"><span>${esc(W.compression)}s</span><b>${st.compressions}</b></div>
+      <div class="stat"><span>${esc(X("compressions", W.compression + "s"))}</span><b>${st.compressions}</b></div>
       <div class="stat"><span>${esc(W.rebirth)}</span><b>${st.rebirths}</b></div>
-      <div class="stat"><span>Clicks</span><b>${A.fmt(st.clicks)}</b></div>
-      <div class="stat"><span>This life</span><b>${A.fmtTime(S.life.time)}</b></div>
-      <div class="stat"><span>Total time</span><b>${A.fmtTime(st.playTime)}</b></div>
-      <div class="stat"><span>${esc(W.fragment.name)} worth</span><b>${A.fmt(A.glyphValue())} ${esc(W.currency.name)}</b></div>`;
+      <div class="stat"><span>${esc(X("clicks", "Clicks"))}</span><b>${A.fmt(st.clicks)}</b></div>
+      <div class="stat"><span>${esc(X("thisLife", "This life"))}</span><b>${A.fmtTime(S.life.time)}</b></div>
+      <div class="stat"><span>${esc(X("totalTime", "Total time"))}</span><b>${A.fmtTime(st.playTime)}</b></div>
+      <div class="stat"><span>${esc(W.fragment.name)} ${esc(X("worth", "worth"))}</span><b>${A.fmt(A.glyphValue())} ${esc(W.currency.name)}</b></div>`;
   }
   function renderSettings() {
     const slots = A.imageSlots(C);
     const rows = Object.keys(slots).sort().map((s) => {
       const st = A.imageStatus(slots[s].file);
-      return `<div class="slot">${A.imgTag(slots[s].file, "ui")}<div class="rt"><b>${esc(slots[s].file)}</b><p>${esc(slots[s].uses.slice(0, 2).join(", "))}${slots[s].uses.length > 2 ? "…" : ""}</p></div><span class="tag ${st === "missing" ? "warn" : st === "imported" ? "on" : ""}">${st === "missing" ? "sigil" : st}</span></div>`;
+      return `<div class="slot">${A.imgTag(slots[s].file, "ui")}<div class="rt"><b>${esc(slots[s].file)}</b><p>${esc(slots[s].uses.slice(0, 2).join(", "))}${slots[s].uses.length > 2 ? "…" : ""}</p></div><span class="tag ${st === "missing" ? "warn" : st === "imported" ? "on" : ""}">${esc(X("img_" + (st === "missing" ? "sigil" : st), st === "missing" ? "sigil" : st))}</span></div>`;
     }).join("");
     const custom = !!A.customConfigText();
-    return `<div class="sub">Theme</div>
-      <p class="dd">Playing: <b>${esc(C.game.title)}</b>${custom ? " (your theme)" : " (built-in)"}. ${esc(T().themeHelp || "Load a config.js, config.json or a .zip with a config and images. Saved in this browser.")}</p>
+    return `<div class="sub">${esc(X("theme", "Theme"))}</div>
+      <p class="dd">${esc(X("playing", "Playing:"))} <b>${esc(C.game.title)}</b> ${esc(custom ? X("yourTheme", "(your theme)") : X("builtIn", "(built-in)"))}. ${esc(T().themeHelp || "Load a config.js, config.json or a .zip with a config and images. Saved in this browser.")}</p>
       <label class="btn">${esc(T().loadTheme || "Load theme file")}<input type="file" id="themefile" hidden></label>
       <button class="btn ghost" data-act="editConfig">${esc(T().editConfig || "Edit config here")}</button>
       ${custom ? `<button class="btn ghost" data-act="resetTheme">${esc(T().resetTheme || "Back to built-in theme")}</button>` : ""}
-      <div class="sub">Images</div><p class="dd">${esc(T().importHelp)}</p>
+      <div class="sub">${esc(X("images", "Images"))}</div><p class="dd">${esc(T().importHelp)}</p>
       <label class="btn">${esc(T().importImages)}<input type="file" id="imgdir" webkitdirectory directory multiple hidden></label>
-      <label class="btn ghost">Or pick files<input type="file" id="imgfiles" accept="image/*" multiple hidden></label>
+      <label class="btn ghost">${esc(X("pickFiles", "Or pick files"))}<input type="file" id="imgfiles" accept="image/*" multiple hidden></label>
       <button class="btn ghost" data-act="clearImages">${esc(T().clearImages)}</button>
       <div class="slots">${rows}</div>
-      <details class="opt"><summary>Optional slots (${A.optionalSlots(C).length}) — add a file with this name to give it a picture</summary><p class="dd">${A.optionalSlots(C).map((o) => `<code class="${o.imported ? "good" : ""}">${esc(o.key)}</code>`).join(" ")}</p></details>
-      <div class="sub">Save</div>
-      <textarea id="savebox" rows="3" placeholder="Save code"></textarea>
+      <details class="opt"><summary>${esc(X("optionalSlots", "Optional slots"))} (${A.optionalSlots(C).length}) — ${esc(X("optionalHelp", "add a file with this name to give it a picture"))}</summary><p class="dd">${A.optionalSlots(C).map((o) => `<code class="${o.imported ? "good" : ""}">${esc(o.key)}</code>`).join(" ")}</p></details>
+      <div class="sub">${esc(X("save", "Save"))}</div>
+      <textarea id="savebox" rows="3" placeholder="${esc(X("saveCode", "Save code"))}"></textarea>
       <div class="btns"><button class="btn" data-act="exportSave">${esc(T().exportSave)}</button><button class="btn ghost" data-act="importSave">${esc(T().importSave)}</button></div>
       <button class="hold wide danger" data-hold="wipe"><span>${esc(T().wipeConfirm)}: ${esc(T().wipe)}</span></button>`;
   }
@@ -299,14 +301,14 @@
     const go = async (files) => {
       const n = await A.importImageFiles(files);
       A._imgVersion = (A._imgVersion || 0) + 1;
-      toast(`${n} images imported`);
+      toast(`${n} ${X("imagesImported", "images imported")}`);
       buildHUD(); renderPanel(true);
     };
     const tf = $("#themefile");
     if (tf) tf.onchange = async () => {
       const file = tf.files[0]; if (!file) return;
-      try { const r = await A.loadThemeFile(file); A.save(); toast(`Theme loaded${r.images ? ` with ${r.images} images` : ""}. Restarting…`); setTimeout(() => location.reload(), 900); }
-      catch (x) { modal(`<h2>That theme didn't load</h2><p>${esc(x.message)}</p>`); }
+      try { const r = await A.loadThemeFile(file); A.save(); toast(X("themeLoaded", "Theme loaded. Restarting…")); setTimeout(() => location.reload(), 900); }
+      catch (x) { modal(`<h2>${esc(X("themeFailed", "That theme didn't load"))}</h2><p>${esc(x.message)}</p>`); }
     };
     const d = $("#imgdir"), f = $("#imgfiles");
     if (d) d.onchange = () => go(d.files);
@@ -327,8 +329,8 @@
       case "ammoBuy": A.buyAmmo(a1); break;
       case "toggle": A.toggle(a1); break;
       case "talent": A.setLoadout(a1, !A.S.tp.loadout.includes(a1)); break;
-      case "exportSave": { const box = $("#savebox"); box.value = A.exportSave(); box.select(); try { navigator.clipboard.writeText(box.value).then(() => toast(T().copied || "Copied")); } catch (x) {} break; }
-      case "importSave": try { A.importSave($("#savebox").value); toast("Loaded"); } catch (x) { toast("That save code didn't work"); } break;
+      case "exportSave": { const box = $("#savebox"); box.value = A.exportSave(); box.select(); try { navigator.clipboard.writeText(box.value).then(() => toast(X("copied", "Copied"))); } catch (x) {} break; }
+      case "importSave": try { A.importSave($("#savebox").value); toast(X("saveLoaded", "Loaded")); } catch (x) { toast(X("saveFailed", "That save code didn't work")); } break;
       case "editConfig": openEditor(); return;
       case "resetTheme": A.save(); A.clearCustomConfig(); location.reload(); return;
       case "clearImages": A.clearImportedImages().then(() => { A._imgVersion = (A._imgVersion || 0) + 1; buildHUD(); renderPanel(true); }); break;
@@ -370,7 +372,7 @@
     if (e.k === "win") modal(`<h2>${esc(C.game.winTitle)}</h2><p>${esc(C.game.winText)}</p><p>${esc(C.words.level)} ${A.S.pointsSpent} · ${A.fmtTime(A.S.stats.playTime)}</p>`);
   };
   function modal(html) {
-    const m = $("#modal"); m.innerHTML = `<div class="card">${html}<button class="btn" data-close>OK</button></div>`; m.hidden = false;
+    const m = $("#modal"); m.innerHTML = `<div class="card">${html}<button class="btn" data-close>${esc(X("ok", "OK"))}</button></div>`; m.hidden = false;
     m.querySelector("[data-close]").onclick = () => (m.hidden = true);
   }
   A.modal = modal;
@@ -378,17 +380,17 @@
     const text = await A.currentConfigText();
     const m = $("#modal");
     m.innerHTML = `<div class="card editor"><h2>${esc(T().editConfig || "Edit config")}</h2>
-      <p class="dd">Change any name, number, colour or image file name, then Apply. You can also delete everything you don't want to change: anything missing uses the built-in theme.</p>
+      <p class="dd">${esc(X("editorHelp", "Change any name, number, colour or image file name, then Apply. Anything you delete falls back to the built-in theme."))}</p>
       <textarea id="cfgtext" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
       <p id="cfgerr" class="warn"></p>
-      <div class="btns"><button class="btn" id="cfgapply">Apply</button><button class="btn ghost" id="cfgcopy">Copy</button><button class="btn ghost" id="cfgclose">Cancel</button></div></div>`;
+      <div class="btns"><button class="btn" id="cfgapply">${esc(X("apply", "Apply"))}</button><button class="btn ghost" id="cfgcopy">${esc(X("copy", "Copy"))}</button><button class="btn ghost" id="cfgclose">${esc(X("cancel", "Cancel"))}</button></div></div>`;
     m.hidden = false;
     const ta = $("#cfgtext"); ta.value = text;
     $("#cfgclose").onclick = () => (m.hidden = true);
-    $("#cfgcopy").onclick = () => { ta.select(); try { navigator.clipboard.writeText(ta.value).then(() => toast("Copied")); } catch (x) {} };
+    $("#cfgcopy").onclick = () => { ta.select(); try { navigator.clipboard.writeText(ta.value).then(() => toast(X("copied", "Copied"))); } catch (x) {} };
     $("#cfgapply").onclick = () => {
       try { A.saveCustomConfig(ta.value); A.save(); location.reload(); }
-      catch (x) { $("#cfgerr").textContent = "Error: " + x.message; }
+      catch (x) { $("#cfgerr").textContent = X("error", "Error:") + " " + x.message; }
     };
   }
 

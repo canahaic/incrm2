@@ -90,6 +90,7 @@ window.GAME_CONFIG = {
       good:    "#7cf5a5",
       bad:     "#ff6b8b",
       ground:  "#0b0818",   // the field under the drift
+      groundInk: "#a99fd0", // text drawn on the ground
     },
     // colours of each damage source in graphs and spell effects (keyed by discipline)
     sourceColors: {
@@ -469,5 +470,6 @@ window.GAME_CONFIG = {
     exportSave: "Copy save", importSave: "Load save", wipe: "Wipe everything", wipeConfirm: "Hold to wipe",
     damageBySource: "Power by source (last minute)", collectionBySource: "Study by source (last minute)",
     sourceNames: { click: "Your hands", status: "Afflictions", oath: "Staff" },
+    ui: { ammoHeading: "Charms" },  // any other UI word can be overridden here too (see README)
   },
 };

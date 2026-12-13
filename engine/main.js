@@ -14,8 +14,8 @@
 
   A.boot = async function (builtIn) {
     const cfg = A.resolveConfig(builtIn); // a theme loaded in Settings replaces the built-in config
+    await A.loadImportedImages(cfg); // before the theme so the favicon can use an imported picture
     applyTheme(cfg);
-    await A.loadImportedImages(cfg);
     const offline = A.init(cfg);
     A.preloadImages(cfg);
     A.initRender(document.getElementById("scene"));

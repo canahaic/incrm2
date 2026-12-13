@@ -139,7 +139,7 @@
     const bw = L.fx1 - L.fx0, by = L.gy + (H - L.gy) * 0.45;
     g.fillStyle = "rgba(255,255,255,0.08)"; g.fillRect(L.fx0, by, bw, 8);
     g.fillStyle = col.bad; g.fillRect(L.fx0, by, bw * Math.min(1, peak / PH), 8);
-    g.fillStyle = col.muted; g.font = `600 12px ${C.theme.fonts.body}`; g.textAlign = "left"; g.textBaseline = "top";
+    g.fillStyle = col.groundInk || col.muted; g.font = `600 12px ${C.theme.fonts.body}`; g.textAlign = "left"; g.textBaseline = "top";
     g.fillText(`${C.words.pile} ${Math.round(Math.min(100, (peak / PH) * 100))}% → ${C.words.compression}`, L.fx0, by + 12);
     // target
     const st = S.status;

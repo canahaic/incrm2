@@ -48,6 +48,12 @@ window.GAME_CONFIG = {
 
 Each theme keeps its own save (give it its own `saveKey`).
 
+### Example: a complete second theme
+
+`themes/baker/` is a full baker theme (*Crumb Apologue*): every name, description, location, talent, feat and UI word rewritten, with its own 26 images. To try it, zip `config.js` + `assets/` from that folder and load it in Settings → Theme. To make it the default instead, copy its `config.js` over the root one and its images into `/assets`.
+
+Any leftover UI word can be changed in `text.ui` (see the baker config for the full list).
+
 ### Images
 
 Every `image` / `icon` in the config is a file name inside `assets/`. To swap art you can:
