@@ -16,10 +16,10 @@
   let DB_NAME = "arcana-images";
 
   /* -------------------------------------------- IndexedDB (imported images) */
-  function db() {
+  function db(name) {
     return new Promise((res, rej) => {
       if (!window.indexedDB) return rej(new Error("no indexedDB"));
-      const r = indexedDB.open(DB_NAME, 1);
+      const r = indexedDB.open(name || DB_NAME, 1);
       r.onupgradeneeded = () => r.result.createObjectStore("img");
       r.onsuccess = () => res(r.result);
       r.onerror = () => rej(r.error);
@@ -34,8 +34,8 @@
       cur.onerror = () => res(out);
     });
   }
-  async function dbPut(entries) {
-    const d = await db();
+  async function dbPut(entries, name) {
+    const d = await db(name);
     return new Promise((res) => { const tx = d.transaction("img", "readwrite"); for (const [k, v] of entries) tx.objectStore("img").put(v, k); tx.oncomplete = res; tx.onerror = res; });
   }
   async function dbClear() {
@@ -59,6 +59,13 @@
     for (const [k, f] of entries) { if (imported[k]) URL.revokeObjectURL(imported[k]); imported[k] = URL.createObjectURL(f); }
     try { await dbPut(entries); } catch (e) {}
     for (const k in cache) delete cache[k];
+    return entries.length;
+  };
+  /* Store images for a theme that will be used after reload (theme packs). */
+  A.importImageFilesFor = async function (saveKey, fileList) {
+    const entries = [];
+    for (const f of fileList) if (IMG_RE.test(f.name)) entries.push([stem(f.name), f]);
+    try { await dbPut(entries, "arcana-images-" + saveKey); } catch (e) {}
     return entries.length;
   };
   A.clearImportedImages = async function () {

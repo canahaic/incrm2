@@ -275,7 +275,7 @@
     if (S.stats.totalCollected < 30 && S.stats.rebirths === 0 && C.text.hint) {
       g.textAlign = "center"; g.textBaseline = "top"; g.fillStyle = col.ink; g.globalAlpha = 0.85 + 0.15 * Math.sin(time * 3);
       g.font = `700 ${Math.max(13, Math.min(17, W / 60))}px ${C.theme.fonts.body}`;
-      const lines = A.tpl(C.text.hint, { target: C.words.target.name, pile: C.words.pile.toLowerCase(), reserve: C.words.reserve.name }).split("\n");
+      const lines = A.tpl(C.text.hint, { target: C.words.target.name, pile: C.words.pile.toLowerCase(), reserve: C.words.reserve.name, fragment: C.words.fragment.name.toLowerCase() }).split("\n");
       lines.forEach((ln, i) => g.fillText(ln, (L.fx0 + L.fx1) / 2, L.top - 30 + i * 22));
       g.globalAlpha = 1;
     }

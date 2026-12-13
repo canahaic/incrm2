@@ -28,6 +28,26 @@ Everything the player sees comes from `config.js`:
 
 Change `game.saveKey` when you make a new theme so saves don't mix.
 
+### Re-theme on a phone (or without touching the repo)
+
+Settings → **Theme**:
+
+- **Load theme file** — pick a `config.js`, a `config.json`, or a **`.zip` theme pack** holding a config plus its images (any folders inside the zip are fine). Easiest on a phone: make the zip on a computer, save it to Files / Drive, then pick it.
+- **Edit config here** — edit the config text in the game and tap Apply.
+- **Back to built-in theme** — undo.
+
+A theme file only needs what it changes; everything it leaves out comes from the built-in `config.js`. For example, this is a complete theme:
+
+```js
+window.GAME_CONFIG = {
+  game: { title: "Crumb Apologue", characterName: "The Baker", saveKey: "crumb-v1" },
+  words: { currency: { name: "Dough" }, fragment: { name: "Crumbs" }, target: { name: "The Loaf", image: "loaf.png" } },
+  theme: { colors: { bg: "#2a1a10", accent: "#ffb36b" } },
+};
+```
+
+Each theme keeps its own save (give it its own `saveKey`).
+
 ### Images
 
 Every `image` / `icon` in the config is a file name inside `assets/`. To swap art you can:

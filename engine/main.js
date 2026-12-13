@@ -12,13 +12,15 @@
     const fav = document.createElement("link"); fav.rel = "icon"; fav.href = A.imgURL(cfg.game.characterImage); document.head.appendChild(fav);
   }
 
-  A.boot = async function (cfg) {
+  A.boot = async function (builtIn) {
+    const cfg = A.resolveConfig(builtIn); // a theme loaded in Settings replaces the built-in config
     applyTheme(cfg);
     await A.loadImportedImages(cfg);
     const offline = A.init(cfg);
     A.preloadImages(cfg);
     A.initRender(document.getElementById("scene"));
     A.initUI(offline);
+    if (A._customError) A.toast("Your custom theme has an error, so the built-in one is showing: " + A._customError);
     let last = performance.now(), acc = 0, uiT = 0, saveT = 0;
     function frame(now) {
       let dt = (now - last) / 1000; last = now;

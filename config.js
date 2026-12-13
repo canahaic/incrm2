@@ -449,7 +449,7 @@ window.GAME_CONFIG = {
 
   /* ------------------------------------------------------------- UI TEXT */
   text: {
-    hint: "Click {target} to chip off glyphs.\nClick the {pile} to carry them to your {reserve}.",
+    hint: "Click {target} to chip off {fragment}.\nClick the {pile} to carry them to your {reserve}.",
     learn: "Learn", buy: "Buy", owned: "Ranks", level: "Lv", max: "Max", toggleOn: "On", toggleOff: "Off",
     locked: "Locked", requires: "Needs", perSecond: "/s", perMinute: "/min",
     tabs: { disciplines: "Spellbook", character: "Character", talents: "Astral Library", achievements: "Feats", stats: "Ledger", settings: "Settings" },
@@ -461,6 +461,8 @@ window.GAME_CONFIG = {
     essenceDropped: "A mote of {essence} drifts loose. Click it!",
     offlineTitle: "While you were away",
     offlineBody: "{time} passed. You gathered {amount} {currency}.",
+    loadTheme: "Load theme file", editConfig: "Edit config here", resetTheme: "Back to built-in theme",
+    themeHelp: "Load a config.js, config.json, or a .zip holding a config plus images. Saved in this browser.",
     importImages: "Import images (folder)",
     importHelp: "Pick a folder of images. Files are matched by name to the image slots below (strike.png replaces strike.svg). Saved in this browser.",
     clearImages: "Forget imported images",

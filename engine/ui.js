@@ -244,7 +244,13 @@
       const st = A.imageStatus(slots[s].file);
       return `<div class="slot">${A.imgTag(slots[s].file, "ui")}<div class="rt"><b>${esc(slots[s].file)}</b><p>${esc(slots[s].uses.slice(0, 2).join(", "))}${slots[s].uses.length > 2 ? "…" : ""}</p></div><span class="tag ${st === "missing" ? "warn" : st === "imported" ? "on" : ""}">${st === "missing" ? "sigil" : st}</span></div>`;
     }).join("");
-    return `<div class="sub">Images</div><p class="dd">${esc(T().importHelp)}</p>
+    const custom = !!A.customConfigText();
+    return `<div class="sub">Theme</div>
+      <p class="dd">Playing: <b>${esc(C.game.title)}</b>${custom ? " (your theme)" : " (built-in)"}. ${esc(T().themeHelp || "Load a config.js, config.json or a .zip with a config and images. Saved in this browser.")}</p>
+      <label class="btn">${esc(T().loadTheme || "Load theme file")}<input type="file" id="themefile" hidden></label>
+      <button class="btn ghost" data-act="editConfig">${esc(T().editConfig || "Edit config here")}</button>
+      ${custom ? `<button class="btn ghost" data-act="resetTheme">${esc(T().resetTheme || "Back to built-in theme")}</button>` : ""}
+      <div class="sub">Images</div><p class="dd">${esc(T().importHelp)}</p>
       <label class="btn">${esc(T().importImages)}<input type="file" id="imgdir" webkitdirectory directory multiple hidden></label>
       <label class="btn ghost">Or pick files<input type="file" id="imgfiles" accept="image/*" multiple hidden></label>
       <button class="btn ghost" data-act="clearImages">${esc(T().clearImages)}</button>
@@ -296,6 +302,12 @@
       toast(`${n} images imported`);
       buildHUD(); renderPanel(true);
     };
+    const tf = $("#themefile");
+    if (tf) tf.onchange = async () => {
+      const file = tf.files[0]; if (!file) return;
+      try { const r = await A.loadThemeFile(file); A.save(); toast(`Theme loaded${r.images ? ` with ${r.images} images` : ""}. Restarting…`); setTimeout(() => location.reload(), 900); }
+      catch (x) { modal(`<h2>That theme didn't load</h2><p>${esc(x.message)}</p>`); }
+    };
     const d = $("#imgdir"), f = $("#imgfiles");
     if (d) d.onchange = () => go(d.files);
     if (f) f.onchange = () => go(f.files);
@@ -317,6 +329,8 @@
       case "talent": A.setLoadout(a1, !A.S.tp.loadout.includes(a1)); break;
       case "exportSave": { const box = $("#savebox"); box.value = A.exportSave(); box.select(); try { navigator.clipboard.writeText(box.value).then(() => toast(T().copied || "Copied")); } catch (x) {} break; }
       case "importSave": try { A.importSave($("#savebox").value); toast("Loaded"); } catch (x) { toast("That save code didn't work"); } break;
+      case "editConfig": openEditor(); return;
+      case "resetTheme": A.save(); A.clearCustomConfig(); location.reload(); return;
       case "clearImages": A.clearImportedImages().then(() => { A._imgVersion = (A._imgVersion || 0) + 1; buildHUD(); renderPanel(true); }); break;
     }
     renderPanel(true); updateHUD();
@@ -360,6 +374,23 @@
     m.querySelector("[data-close]").onclick = () => (m.hidden = true);
   }
   A.modal = modal;
+  async function openEditor() {
+    const text = await A.currentConfigText();
+    const m = $("#modal");
+    m.innerHTML = `<div class="card editor"><h2>${esc(T().editConfig || "Edit config")}</h2>
+      <p class="dd">Change any name, number, colour or image file name, then Apply. You can also delete everything you don't want to change: anything missing uses the built-in theme.</p>
+      <textarea id="cfgtext" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+      <p id="cfgerr" class="warn"></p>
+      <div class="btns"><button class="btn" id="cfgapply">Apply</button><button class="btn ghost" id="cfgcopy">Copy</button><button class="btn ghost" id="cfgclose">Cancel</button></div></div>`;
+    m.hidden = false;
+    const ta = $("#cfgtext"); ta.value = text;
+    $("#cfgclose").onclick = () => (m.hidden = true);
+    $("#cfgcopy").onclick = () => { ta.select(); try { navigator.clipboard.writeText(ta.value).then(() => toast("Copied")); } catch (x) {} };
+    $("#cfgapply").onclick = () => {
+      try { A.saveCustomConfig(ta.value); A.save(); location.reload(); }
+      catch (x) { $("#cfgerr").textContent = "Error: " + x.message; }
+    };
+  }
 
   A.initUI = function (offline) {
     C = A.C;
