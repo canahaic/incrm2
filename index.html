@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arcana Apologue</title>
+<meta name="claude:search" content="A visual incremental game about one apprentice wizard who chips glyphs off a glowing monolith, gathers them into a grimoire and learns schools of magic. You click the monolith, buy spell ranks and upgrades, travel through ten magical locations and reincarnate for talents. Dark violet scene with gold accents; modelled on the Gnorp Apologue, fully themeable from one config file.">
+<link rel="stylesheet" href="engine/style.css">
+</head>
+<body>
+<header id="hud"></header>
+<main>
+  <section id="stage">
+    <canvas id="scene"></canvas>
+    <div id="banner"></div>
+    <div id="toasts"></div>
+  </section>
+  <aside id="panel">
+    <nav id="tabs"></nav>
+    <div id="panel-body"></div>
+  </aside>
+</main>
+<div id="modal" hidden></div>
+
+<!-- The one file you edit to re-theme the game: -->
+<script src="config.js"></script>
+<!-- Engine (no need to touch): -->
+<script src="engine/util.js"></script>
+<script src="engine/images.js"></script>
+<script src="engine/sim.js"></script>
+<script src="engine/render.js"></script>
+<script src="engine/ui.js"></script>
+<script src="engine/main.js"></script>
+<script>ARC.boot(window.GAME_CONFIG);</script>
+</body>
+</html>
